@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
+import { ThemeProvider } from '@/components/theme-provider'
+import { LanguageProvider } from '@/contexts/language-context'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'clean near me',
-  description: 'Created with v0',
+  title: 'Civic Complaints App',
+  description: 'Report and track civic issues in your community',
   generator: 'v0.app',
 }
 
@@ -15,24 +17,27 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <style>{`
 html {
   font-family: ${GeistSans.style.fontFamily};
   --font-sans: ${GeistSans.variable};
   --font-mono: ${GeistMono.variable};
-  background: linear-gradient(135deg, #f0fdf4 0%, #f0f9ff 100%);
-  min-height: 100vh;
+  color-scheme: light dark;
 }
 body {
   min-height: 100vh;
-  background: none;
+  transition: background-color 0.3s ease;
 }
         `}</style>
       </head>
-      <body className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 antialiased">
-        <div className="font-sans text-gray-900">{children}</div>
+      <body className="antialiased dark:bg-slate-950">
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+          <LanguageProvider>
+            <div className="font-sans text-foreground">{children}</div>
+          </LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

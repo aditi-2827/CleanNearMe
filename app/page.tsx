@@ -4,6 +4,9 @@ import type React from "react"
 
 import { useState, useEffect } from "react"
 import dynamic from "next/dynamic"
+import { useLanguage } from "@/contexts/language-context"
+import { ThemeToggle } from "@/components/theme-toggle"
+import { LanguageSwitcher } from "@/components/language-switcher"
 const AuthModal = dynamic(() => import("@/components/auth-modal"), { ssr: false })
 import { Button } from "@/components/ui/button"
 import { getToken, getUserFromToken, removeToken, authFetch } from "@/lib/auth"
@@ -16,7 +19,7 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Progress } from "@/components/ui/progress"
-import { MapPin, Camera, AlertTriangle, Trophy, Users, Clock, Star, Upload, CheckCircle } from "lucide-react"
+import { MapPin, Camera, AlertTriangle, Trophy, Users, Clock, Star, Upload, CheckCircle, LogOut } from "lucide-react"
 
 interface Complaint {
   id: string
@@ -40,6 +43,8 @@ interface LeaderboardUser {
 }
 
 export default function CivicComplaintApp() {
+  const { t, language } = useLanguage()
+
   const [complaints, setComplaints] = useState<Complaint[]>([
     {
       id: "1",
@@ -279,86 +284,85 @@ export default function CivicComplaintApp() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50">
-  <header className="bg-white/80 backdrop-blur-sm border-b border-green-200 shadow-sm">
+    <div className="min-h-screen bg-background dark:bg-slate-950 transition-colors duration-300">
+      <header className="sticky top-0 z-50 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg dark:shadow-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
+            {/* Logo Section */}
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-green-600 to-green-700 rounded-xl flex items-center justify-center shadow-lg">
-                <MapPin className="w-6 h-6 text-white" />
+              <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-700 dark:from-lime-400 dark:to-emerald-500 rounded-xl flex items-center justify-center shadow-lg">
+                <MapPin className="w-6 h-6 text-white dark:text-slate-950" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">CleanCity</h1>
-                <p className="text-sm text-green-600 font-medium">Community Reporting Platform</p>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">CivicReport</h1>
+                <p className="text-xs text-emerald-600 dark:text-lime-400 font-semibold">Community First</p>
               </div>
             </div>
-            <div className="flex items-center gap-4">
-              <Button 
-                onClick={() => window.location.href = '/report'} 
-                variant="secondary" 
-                className="gap-2 px-4 py-2 bg-green-100 text-green-700 border-green-200 hover:bg-green-200"
-              >
-                <Users className="w-4 h-4" />
-                View All Reports
-              </Button>
+
+            {/* Right Section: Controls & Auth */}
+            <div className="flex items-center gap-3">
+              {/* Theme Toggle */}
+              <ThemeToggle />
               
+              {/* Language Switcher */}
+              <LanguageSwitcher />
+              
+              {/* Admin Button */}
               <Button
                 onClick={() => window.location.href = '/admin'}
-                variant="secondary"
-                className="bg-blue-100 border-blue-300 text-blue-700 hover:bg-blue-200"
+                variant="outline"
+                size="sm"
+                className="hidden sm:flex border-amber-300 dark:border-amber-600 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-slate-800"
               >
                 Admin
               </Button>
-              
+
+              {/* Auth Section */}
               {loading ? (
-                <div className="flex items-center justify-center px-4">
-                  <div className="w-5 h-5 border-2 border-green-600 border-t-transparent rounded-full animate-spin"></div>
+                <div className="flex items-center justify-center px-3">
+                  <div className="w-5 h-5 border-2 border-emerald-600 dark:border-lime-400 border-t-transparent rounded-full animate-spin"></div>
                 </div>
               ) : user ? (
-                <div className="flex items-center gap-4">
-                  <div className="flex flex-col items-end">
-                    <span className="font-medium text-gray-800">Welcome, {user.name}</span>
-                    <span className="text-xs text-gray-500">{user.email}</span>
+                <div className="flex items-center gap-3">
+                  <div className="hidden sm:flex flex-col items-end">
+                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">{user.name}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">{user.email}</span>
                   </div>
                   <Button
-                    onClick={() => window.location.href = '/report'}
-                    variant="secondary"
-                    className="bg-green-100 border-green-300 text-green-700 hover:bg-green-200"
-                  >
-                    My Reports
-                  </Button>
-                  <Button
                     onClick={handleLogout}
-                    variant="outline"
-                    className="border-red-300 text-red-600 hover:bg-red-50"
+                    size="sm"
+                    className="bg-red-600 hover:bg-red-700 dark:bg-red-900 dark:hover:bg-red-800 text-white gap-1"
                   >
-                    Sign Out
+                    <LogOut className="w-4 h-4" />
+                    {t('logout')}
                   </Button>
                 </div>
               ) : (
-                <>
+                <div className="flex items-center gap-2">
                   <Button
-                    className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold shadow"
+                    className="bg-emerald-600 hover:bg-emerald-700 dark:bg-lime-600 dark:hover:bg-lime-700 text-white font-semibold shadow-md hover:shadow-lg"
                     type="button"
+                    size="sm"
                     onClick={() => setAuthOpen(true)}
                   >
-                    Sign In
+                    {t('login')}
                   </Button>
                   <Button
-                    className="bg-white border border-green-600 text-green-700 px-4 py-2 rounded-lg font-semibold shadow hover:bg-green-50"
+                    className="border-emerald-600 dark:border-lime-600 text-emerald-600 dark:text-lime-400 hover:bg-emerald-50 dark:hover:bg-slate-800 font-semibold"
+                    variant="outline"
                     type="button"
+                    size="sm"
                     onClick={() => {
                       setAuthOpen(true)
-                      // Set isSignUp to true in the modal
                       setTimeout(() => {
                         const signUpBtn = document.querySelector('button[type="button"][variant="link"]') as HTMLButtonElement
                         if (signUpBtn) signUpBtn.click()
                       }, 100)
                     }}
                   >
-                    Sign Up
+                    {t('register')}
                   </Button>
-                </>
+                </div>
               )}
               <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
             </div>
@@ -367,51 +371,51 @@ export default function CivicComplaintApp() {
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Tabs defaultValue="report" className="space-y-8">
-          <TabsList className="grid w-full grid-cols-3 bg-white/60 backdrop-blur-sm border border-green-200 shadow-sm">
+        <Tabs defaultValue="report" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3 bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 p-1 rounded-lg shadow-md">
             <TabsTrigger
               value="report"
-              className="gap-2 data-[state=active]:bg-green-600 data-[state=active]:text-white"
+              className="gap-2 data-[state=active]:bg-emerald-600 dark:data-[state=active]:bg-lime-600 data-[state=active]:text-white data-[state=active]:shadow-md text-slate-700 dark:text-slate-300"
             >
               <Camera className="w-4 h-4" />
-              Report Issue
+              <span className="hidden sm:inline">{t('newComplaint')}</span>
             </TabsTrigger>
             <TabsTrigger
               value="complaints"
-              className="gap-2 data-[state=active]:bg-green-600 data-[state=active]:text-white"
+              className="gap-2 data-[state=active]:bg-emerald-600 dark:data-[state=active]:bg-lime-600 data-[state=active]:text-white data-[state=active]:shadow-md text-slate-700 dark:text-slate-300"
             >
               <AlertTriangle className="w-4 h-4" />
-              All Reports
+              <span className="hidden sm:inline">{t('reports')}</span>
             </TabsTrigger>
             <TabsTrigger
               value="leaderboard"
-              className="gap-2 data-[state=active]:bg-green-600 data-[state=active]:text-white"
+              className="gap-2 data-[state=active]:bg-emerald-600 dark:data-[state=active]:bg-lime-600 data-[state=active]:text-white data-[state=active]:shadow-md text-slate-700 dark:text-slate-300"
             >
               <Trophy className="w-4 h-4" />
-              Leaderboard
+              <span className="hidden sm:inline">{t('leaderboard')}</span>
             </TabsTrigger>
           </TabsList>
 
           {/* Report Issue Tab */}
           <TabsContent value="report">
-            <Card className="bg-white/80 backdrop-blur-sm border-green-200 shadow-lg">
-              <CardHeader className="pb-6">
-                <CardTitle className="flex items-center gap-3 text-2xl text-gray-900">
-                  <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                    <Camera className="w-5 h-5 text-green-600" />
+            <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-xl dark:shadow-2xl">
+              <CardHeader className="pb-6 border-b border-slate-200 dark:border-slate-800">
+                <CardTitle className="flex items-center gap-3 text-3xl text-slate-900 dark:text-slate-100">
+                  <div className="w-10 h-10 bg-emerald-100 dark:bg-lime-900 rounded-lg flex items-center justify-center">
+                    <Camera className="w-6 h-6 text-emerald-600 dark:text-lime-400" />
                   </div>
-                  Report a Dirty Area
+                  {t('newComplaint')}
                 </CardTitle>
-                <CardDescription className="text-gray-600 text-base">
+                <CardDescription className="text-slate-600 dark:text-slate-400 text-base mt-2">
                   Help keep our community clean by reporting issues in your area
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-6">
                 <form onSubmit={handleSubmitComplaint} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label htmlFor="title" className="text-gray-700 font-medium">
-                        Issue Title
+                      <Label htmlFor="title" className="text-slate-700 dark:text-slate-300 font-semibold">
+                        {t('title')}
                       </Label>
                       <Input
                         id="title"
@@ -419,13 +423,13 @@ export default function CivicComplaintApp() {
                         value={newComplaint.title}
                         onChange={(e) => setNewComplaint({ ...newComplaint, title: e.target.value })}
                         required
-                        className="border-green-200 focus:border-green-500 focus:ring-green-500"
+                        className="border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 focus:border-emerald-500 dark:focus:border-lime-400 focus:ring-emerald-500 dark:focus:ring-lime-400"
                       />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="location" className="text-gray-700 font-medium">
-                        Location
+                      <Label htmlFor="location" className="text-slate-700 dark:text-slate-300 font-semibold">
+                        {t('location')}
                       </Label>
                       <Input
                         id="location"
@@ -433,14 +437,14 @@ export default function CivicComplaintApp() {
                         value={newComplaint.location}
                         onChange={(e) => setNewComplaint({ ...newComplaint, location: e.target.value })}
                         required
-                        className="border-green-200 focus:border-green-500 focus:ring-green-500"
+                        className="border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 focus:border-emerald-500 dark:focus:border-lime-400 focus:ring-emerald-500 dark:focus:ring-lime-400"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="description" className="text-gray-700 font-medium">
-                      Detailed Description
+                    <Label htmlFor="description" className="text-slate-700 dark:text-slate-300 font-semibold">
+                      {t('description')}
                     </Label>
                     <Textarea
                       id="description"
@@ -448,14 +452,14 @@ export default function CivicComplaintApp() {
                       value={newComplaint.description}
                       onChange={(e) => setNewComplaint({ ...newComplaint, description: e.target.value })}
                       required
-                      className="border-green-200 focus:border-green-500 focus:ring-green-500 min-h-[100px]"
+                      className="border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 focus:border-emerald-500 dark:focus:border-lime-400 focus:ring-emerald-500 dark:focus:ring-lime-400 min-h-[120px]"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label htmlFor="urgency" className="text-gray-700 font-medium">
-                        Urgency Level
+                      <Label htmlFor="urgency" className="text-slate-700 dark:text-slate-300 font-semibold">
+                        {t('urgency')}
                       </Label>
                       <Select
                         value={newComplaint.urgency}
@@ -463,20 +467,20 @@ export default function CivicComplaintApp() {
                           setNewComplaint({ ...newComplaint, urgency: value })
                         }
                       >
-                        <SelectTrigger className="border-green-200 focus:border-green-500 focus:ring-green-500">
+                        <SelectTrigger className="border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 focus:border-emerald-500 dark:focus:border-lime-400 focus:ring-emerald-500 dark:focus:ring-lime-400">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="low">🟢 Low - Can wait a few days</SelectItem>
-                          <SelectItem value="medium">🟡 Medium - Should be addressed soon</SelectItem>
-                          <SelectItem value="high">🔴 High - Needs immediate attention</SelectItem>
+                        <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
+                          <SelectItem value="low" className="dark:text-slate-100">🟢 {t('low')} - Can wait a few days</SelectItem>
+                          <SelectItem value="medium" className="dark:text-slate-100">🟡 {t('medium')} - Should be addressed soon</SelectItem>
+                          <SelectItem value="high" className="dark:text-slate-100">🔴 {t('high')} - Needs immediate attention</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="image" className="text-gray-700 font-medium">
-                        Upload Photo
+                      <Label htmlFor="image" className="text-slate-700 dark:text-slate-300 font-semibold">
+                        {t('uploadImage')}
                       </Label>
                       <div className="relative">
                         <Input
@@ -484,12 +488,12 @@ export default function CivicComplaintApp() {
                           type="file"
                           accept="image/*"
                           onChange={handleImageUpload}
-                          className="cursor-pointer border-green-200 focus:border-green-500 focus:ring-green-500"
+                          className="cursor-pointer border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                         />
-                        <Upload className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                        <Upload className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                       </div>
                       {newComplaint.image && (
-                        <p className="text-sm text-green-600 flex items-center gap-1">
+                        <p className="text-sm text-emerald-600 dark:text-lime-400 flex items-center gap-1">
                           <CheckCircle className="w-4 h-4" />
                           Selected: {newComplaint.image.name}
                         </p>
@@ -499,10 +503,10 @@ export default function CivicComplaintApp() {
 
                   <Button
                     type="submit"
-                    className="w-full gap-2 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white py-6 text-lg font-semibold shadow-lg"
+                    className="w-full gap-2 bg-gradient-to-r from-emerald-600 to-emerald-700 dark:from-lime-600 dark:to-emerald-600 hover:from-emerald-700 hover:to-emerald-800 dark:hover:from-lime-700 dark:hover:to-emerald-700 text-white py-6 text-lg font-semibold shadow-lg hover:shadow-xl"
                   >
                     <AlertTriangle className="w-5 h-5" />
-                    Submit Report
+                    {t('submitComplaint')}
                   </Button>
                 </form>
               </CardContent>
@@ -514,96 +518,104 @@ export default function CivicComplaintApp() {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-3xl font-bold text-gray-900">Community Reports</h2>
-                  <p className="text-gray-600 mt-1">Track and monitor all reported issues</p>
+                  <h2 className="text-3xl font-bold text-slate-900 dark:text-slate-100">Community {t('reports')}</h2>
+                  <p className="text-slate-600 dark:text-slate-400 mt-2">Track and monitor all reported issues</p>
                 </div>
-                <Badge variant="outline" className="gap-2 px-4 py-2 bg-white/80 border-green-200">
+                <Badge variant="outline" className="gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300">
                   <Clock className="w-4 h-4" />
-                  {complaints.length} Total Reports
+                  {complaints.length} {t('reports')}
                 </Badge>
               </div>
 
               <div className="grid gap-6">
-                {complaints.map((complaint) => (
-                  <Card
-                    key={complaint.id}
-                    className="bg-white/80 backdrop-blur-sm border-green-200 shadow-md hover:shadow-lg transition-shadow"
-                  >
-                    <CardHeader className="pb-4">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <CardTitle className="text-xl text-gray-900">{complaint.title}</CardTitle>
-                          <CardDescription className="flex items-center gap-2 mt-2 text-gray-600">
-                            <MapPin className="w-4 h-4 text-green-600" />
-                            {complaint.location}
-                          </CardDescription>
+                {complaints.length > 0 ? (
+                  complaints.map((complaint) => (
+                    <Card
+                      key={complaint.id}
+                      className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-md hover:shadow-lg dark:hover:shadow-xl transition-shadow"
+                    >
+                      <CardHeader className="pb-4 border-b border-slate-200 dark:border-slate-800">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <CardTitle className="text-xl text-slate-900 dark:text-slate-100">{complaint.title}</CardTitle>
+                            <CardDescription className="flex items-center gap-2 mt-2 text-slate-600 dark:text-slate-400">
+                              <MapPin className="w-4 h-4 text-emerald-600 dark:text-lime-400" />
+                              {complaint.location}
+                            </CardDescription>
+                          </div>
+                          <div className="flex gap-2">
+                            <Badge className={`${getUrgencyColor(complaint.urgency)} font-medium`}>
+                              {complaint.urgency === "high" ? "🔴" : complaint.urgency === "medium" ? "🟡" : "🟢"}{" "}
+                              {t(complaint.urgency as any)}
+                            </Badge>
+                            <Badge className={`${getStatusColor(complaint.status)} font-medium`}>
+                              {t(complaint.status as any)}
+                            </Badge>
+                          </div>
                         </div>
-                        <div className="flex gap-2">
-                          <Badge className={`${getUrgencyColor(complaint.urgency)} font-medium`}>
-                            {complaint.urgency === "high" ? "🔴" : complaint.urgency === "medium" ? "🟡" : "🟢"}{" "}
-                            {complaint.urgency.toUpperCase()}
-                          </Badge>
-                          <Badge className={`${getStatusColor(complaint.status)} font-medium`}>
-                            {complaint.status === "in-progress" ? "IN PROGRESS" : complaint.status.toUpperCase()}
-                          </Badge>
+                      </CardHeader>
+                      <CardContent className="pt-4">
+                        <p className="text-slate-700 dark:text-slate-300 mb-4 leading-relaxed">{complaint.description}</p>
+                        <div className="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400 pt-4 border-t border-slate-200 dark:border-slate-800">
+                          <span className="font-medium">{t('reporter')}: {complaint.reporter}</span>
+                          <span>{complaint.date}</span>
                         </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-gray-700 mb-4 leading-relaxed">{complaint.description}</p>
-                      <div className="flex items-center justify-between text-sm text-gray-500 pt-4 border-t border-green-100">
-                        <span className="font-medium">Reported by {complaint.reporter}</span>
-                        <span>{complaint.date}</span>
-                      </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                ) : (
+                  <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                    <CardContent className="pt-12 pb-12 text-center">
+                      <p className="text-slate-500 dark:text-slate-400 text-lg">{t('noComplaints')}</p>
                     </CardContent>
                   </Card>
-                ))}
+                )}
               </div>
             </div>
           </TabsContent>
 
           {/* Leaderboard Tab */}
           <TabsContent value="leaderboard">
-            <Card className="bg-white/80 backdrop-blur-sm border-green-200 shadow-lg">
-              <CardHeader className="pb-6">
-                <CardTitle className="flex items-center gap-3 text-2xl text-gray-900">
-                  <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center">
-                    <Trophy className="w-5 h-5 text-yellow-600" />
+            <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-xl dark:shadow-2xl">
+              <CardHeader className="pb-6 border-b border-slate-200 dark:border-slate-800">
+                <CardTitle className="flex items-center gap-3 text-3xl text-slate-900 dark:text-slate-100">
+                  <div className="w-10 h-10 bg-amber-100 dark:bg-amber-900 rounded-lg flex items-center justify-center">
+                    <Trophy className="w-6 h-6 text-amber-600 dark:text-amber-400" />
                   </div>
-                  Community Leaderboard
+                  {t('leaderboard')}
                 </CardTitle>
-                <CardDescription className="text-gray-600 text-base">
+                <CardDescription className="text-slate-600 dark:text-slate-400 text-base mt-2">
                   Top contributors making our community cleaner
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-6">
                 <div className="space-y-4">
                   {leaderboard.map((user, index) => (
                     <div
                       key={user.id}
                       className={`flex items-center gap-4 p-6 rounded-xl transition-all hover:shadow-md ${
                         index < 3
-                          ? "bg-gradient-to-r from-yellow-50 to-green-50 border border-yellow-200"
-                          : "bg-gray-50 border border-gray-200"
+                          ? "bg-gradient-to-r from-amber-50 to-emerald-50 dark:from-amber-950 dark:to-slate-800 border border-amber-200 dark:border-amber-900"
+                          : "bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                       }`}
                     >
                       <div className="flex items-center gap-4">
                         <div
                           className={`text-2xl font-bold ${
                             index === 0
-                              ? "text-yellow-600"
+                              ? "text-amber-600 dark:text-amber-400"
                               : index === 1
-                                ? "text-gray-500"
+                                ? "text-slate-500 dark:text-slate-400"
                                 : index === 2
-                                  ? "text-orange-600"
-                                  : "text-gray-400"
+                                  ? "text-orange-600 dark:text-orange-400"
+                                  : "text-slate-400 dark:text-slate-500"
                           }`}
                         >
                           #{index + 1}
                         </div>
-                        <Avatar className="w-12 h-12 border-2 border-white shadow-sm">
+                        <Avatar className="w-12 h-12 border-2 border-white dark:border-slate-700 shadow-sm">
                           <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.name} />
-                          <AvatarFallback className="bg-green-100 text-green-700 font-semibold">
+                          <AvatarFallback className="bg-emerald-100 dark:bg-lime-900 text-emerald-700 dark:text-lime-300 font-semibold">
                             {user.name
                               .split(" ")
                               .map((n) => n[0])
@@ -611,22 +623,22 @@ export default function CivicComplaintApp() {
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <h3 className="font-semibold text-gray-900 text-lg">{user.name}</h3>
-                          <p className="text-sm text-gray-600">
-                            {user.reports} reports • {user.resolved} resolved
+                          <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-lg">{user.name}</h3>
+                          <p className="text-sm text-slate-600 dark:text-slate-400">
+                            {user.reports} {t('reportsCount')} • {user.resolved} {t('resolvedCount')}
                           </p>
                         </div>
                       </div>
                       <div className="ml-auto flex items-center gap-6">
                         <div className="text-right">
                           <div className="flex items-center gap-2">
-                            <Star className="w-5 h-5 text-yellow-500" />
-                            <span className="font-bold text-xl text-gray-900">{user.points}</span>
+                            <Star className="w-5 h-5 text-amber-500 dark:text-amber-400" />
+                            <span className="font-bold text-xl text-slate-900 dark:text-slate-100">{user.points}</span>
                           </div>
                           <Progress value={(user.resolved / user.reports) * 100} className="w-24 mt-2" />
                         </div>
                         {index < 3 && (
-                          <Badge variant={index === 0 ? "default" : "secondary"} className="text-lg px-3 py-1">
+                          <Badge variant="secondary" className="text-lg px-3 py-1 bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200">
                             {index === 0 ? "🥇" : index === 1 ? "🥈" : "🥉"}
                           </Badge>
                         )}
